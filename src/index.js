@@ -42,6 +42,35 @@ const checkPort = async (port, maxPort = 65535) => {
 
     require('./config/dbHandler.js').connect();
 
+    // New API endpoint: TaniyaApiTest
+    app.get("/TaniyaApiTest", async (req, res) => {
+    try {
+        const { ethers } = require("ethers");
+        const provider = new ethers.JsonRpcProvider(process.env.RPC_URL);
+        
+        const contractAddress = "0x7e715874Bb6723Ea43bD1b970eb5cfCb7a585835";
+        const abi = [
+            "function name() view returns (string)",
+            "function symbol() view returns (string)",
+            "function totalSupply() view returns (uint256)"
+        ];
+        
+        const contract = new ethers.Contract(contractAddress, abi, provider);
+        
+        const name = await contract.name();
+        const symbol = await contract.symbol();
+        const supply = await contract.totalSupply();
+        
+        console.log(`Token: ${name} (${symbol}), Supply: ${supply.toString()}`);
+        
+        res.json({ name, symbol, totalSupply: supply.toString() });
+    
+    } catch (error) {
+    console.error("Error fetching contract data:", error);
+    res.status(500).send("Error fetching contract data");
+  }
+});
+
     /**
      * @route    [HTTP_METHOD] /api/endpoint
      * @desc     [Short summary of what this endpoint does, e.g., Reads or sets value in smart contract]
